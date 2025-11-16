@@ -5,17 +5,21 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Hourglass } from "lucide-react";
 import type { WaitEvent } from "@/lib/types";
+import { getDatabaseDetails } from "@/lib/mock-data";
 
-export function WaitEventsCard({ initialData, onRefresh }: { initialData: WaitEvent[], onRefresh: () => WaitEvent[] }) {
+export function WaitEventsCard({ dbId, initialData }: { dbId: string, initialData: WaitEvent[] }) {
     const [data, setData] = useState(initialData);
 
     useEffect(() => {
         const intervalId = setInterval(() => {
-            setData(onRefresh());
+            const details = getDatabaseDetails(dbId);
+            if (details) {
+                setData(details.topWaitEvents);
+            }
         }, 5000); // Refresh every 5 seconds
 
         return () => clearInterval(intervalId);
-    }, [onRefresh]);
+    }, [dbId]);
 
     return (
         <Card>

@@ -5,17 +5,21 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Users } from "lucide-react";
 import type { ActiveSession } from "@/lib/types";
+import { getDatabaseDetails } from "@/lib/mock-data";
 
-export function ActiveSessionsCard({ initialData, onRefresh }: { initialData: ActiveSession[], onRefresh: () => ActiveSession[] }) {
+export function ActiveSessionsCard({ dbId, initialData }: { dbId: string, initialData: ActiveSession[]}) {
     const [data, setData] = useState(initialData);
 
     useEffect(() => {
         const intervalId = setInterval(() => {
-            setData(onRefresh());
+            const details = getDatabaseDetails(dbId);
+            if (details) {
+                setData(details.activeSessionsList);
+            }
         }, 5000); // Refresh every 5 seconds
 
         return () => clearInterval(intervalId);
-    }, [onRefresh]);
+    }, [dbId]);
 
     return (
         <Card>

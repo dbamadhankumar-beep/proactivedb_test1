@@ -6,17 +6,21 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Progress } from "@/components/ui/progress";
 import { HardDrive } from "lucide-react";
 import type { Tablespace } from "@/lib/types";
+import { getDatabaseDetails } from "@/lib/mock-data";
 
-export function TablespaceCard({ initialData, onRefresh }: { initialData: Tablespace[], onRefresh: () => Tablespace[] }) {
+export function TablespaceCard({ dbId, initialData }: { dbId: string, initialData: Tablespace[]}) {
     const [data, setData] = useState(initialData);
 
     useEffect(() => {
         const intervalId = setInterval(() => {
-            setData(onRefresh());
+            const details = getDatabaseDetails(dbId);
+            if (details) {
+                setData(details.tablespaces);
+            }
         }, 15000); // Refresh every 15 seconds
 
         return () => clearInterval(intervalId);
-    }, [onRefresh]);
+    }, [dbId]);
 
     return (
         <Card>

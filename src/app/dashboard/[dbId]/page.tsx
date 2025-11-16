@@ -25,14 +25,6 @@ export default function DatabaseDetailPage({ params }: { params: { dbId: string 
   if (!dbDetails) {
     notFound();
   }
-  
-  // These functions are defined here to be passed to client components for refreshing data.
-  // In a real app, these would be API calls.
-  const refreshWaitEvents = () => getDatabaseDetails(params.dbId)?.topWaitEvents || [];
-  const refreshActiveSessions = () => getDatabaseDetails(params.dbId)?.activeSessionsList || [];
-  const refreshTablespaces = () => getDatabaseDetails(params.dbId)?.tablespaces || [];
-  const refreshPerformanceHistory = () => getDatabaseDetails(params.dbId)!.performanceHistory;
-
 
   return (
     <div className="flex flex-col gap-6">
@@ -51,17 +43,17 @@ export default function DatabaseDetailPage({ params }: { params: { dbId: string 
         </TabsList>
         <TabsContent value="performance" className="mt-4 space-y-4">
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-2">
-                <WaitEventsCard initialData={dbDetails.topWaitEvents} onRefresh={refreshWaitEvents} />
-                <ActiveSessionsCard initialData={dbDetails.activeSessionsList} onRefresh={refreshActiveSessions} />
+                <WaitEventsCard dbId={params.dbId} initialData={dbDetails.topWaitEvents} />
+                <ActiveSessionsCard dbId={params.dbId} initialData={dbDetails.activeSessionsList} />
             </div>
-            <PerformanceHistoryCard initialData={dbDetails.performanceHistory} onRefresh={refreshPerformanceHistory} />
+            <PerformanceHistoryCard dbId={params.dbId} initialData={dbDetails.performanceHistory} />
         </TabsContent>
         <TabsContent value="health" className="mt-4 space-y-4">
             <RmanBackupCard data={dbDetails.rmanBackups} />
             <AlertLogCard data={dbDetails.alertLogErrors} />
         </TabsContent>
         <TabsContent value="storage" className="mt-4 space-y-4">
-            <TablespaceCard initialData={dbDetails.tablespaces} onRefresh={refreshTablespaces} />
+            <TablespaceCard dbId={params.dbId} initialData={dbDetails.tablespaces} />
             <OsStorageCard data={dbDetails.osDrives} />
         </TabsContent>
         <TabsContent value="standby" className="mt-4">

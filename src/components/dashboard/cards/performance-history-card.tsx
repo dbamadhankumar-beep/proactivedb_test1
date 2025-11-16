@@ -3,16 +3,9 @@
 import { useState, useEffect } from 'react';
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
 import { Activity } from 'lucide-react';
 import type { FullDatabaseDetails } from '@/lib/types';
-
-const chartConfig = {
-  value: {
-    label: 'Value',
-    color: 'hsl(var(--accent))',
-  },
-};
+import { getDatabaseDetails } from '@/lib/mock-data';
 
 const CustomTooltip = ({ active, payload, label }: any) => {
   if (active && payload && payload.length) {
@@ -48,16 +41,19 @@ const HistoryChart = ({ data, dataKey, name }: { data: any[], dataKey: string, n
 );
 
 
-export function PerformanceHistoryCard({ initialData, onRefresh }: { initialData: FullDatabaseDetails['performanceHistory'], onRefresh: () => FullDatabaseDetails['performanceHistory'] }) {
+export function PerformanceHistoryCard({ dbId, initialData }: { dbId: string, initialData: FullDatabaseDetails['performanceHistory']}) {
   const [data, setData] = useState(initialData);
 
   useEffect(() => {
     const intervalId = setInterval(() => {
-      setData(onRefresh());
+      const details = getDatabaseDetails(dbId);
+      if (details) {
+        setData(details.performanceHistory);
+      }
     }, 5000); // Refresh every 5 seconds
 
     return () => clearInterval(intervalId);
-  }, [onRefresh]);
+  }, [dbId]);
 
 
   return (
